@@ -35,7 +35,6 @@ def test_valid_settings(make_settings: Callable[..., Settings]) -> None:
         ("BASE_DIR", "/tmp/../etc"),
         ("MAX_CONCURRENCY", 0),
         ("MAX_CONCURRENCY", 99),
-        ("TASK_TIMEOUT_SECONDS", 0),
         ("ACP_CONFIG_SETTLE_SECONDS", 0),
         ("SCHEDULE_TIME_UTC", "24:00"),
         ("SCHEDULE_TIME_UTC", "2:00"),

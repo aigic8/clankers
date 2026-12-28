@@ -62,7 +62,6 @@ All settings are validated with Pydantic.
 | `DEFAULT_THINKING_LEVEL` | Default thinking level for ACP sessions | required |
 | `CLICKUP_BASE_URL` | ClickUp API base URL | `https://api.clickup.com/api/v2` |
 | `MAX_CONCURRENCY` | Maximum concurrent task runs | `3` |
-| `TASK_TIMEOUT_SECONDS` | Timeout for one task run in seconds | `3600` |
 | `ACP_CONFIG_SETTLE_SECONDS` | Time to wait for ACP config catalog updates | `2.0` |
 | `SCHEDULE_TIME_UTC` | Daily daemon run time in UTC, format `HH:MM` | `02:00` |
 | `STATE_FILE` | Processed task id state file | `data/state.json` |
@@ -119,6 +118,7 @@ Task description body
 - If the agent advertises a `thought_level` option, the requested thinking level is validated and applied
 - If no `thought_level` option exists, a warning is logged and the run continues
 - Sessions are deleted after completion or failure
+- Task runs have no overall timeout
 
 ## Telegram Reports
 

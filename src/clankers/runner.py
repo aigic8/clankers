@@ -126,7 +126,6 @@ async def _execute_task(
             model=spec.model,
             thinking_level=spec.thinking_level,
             prompt=spec.prompt,
-            timeout_seconds=settings.task_timeout_seconds,
             settle_seconds=settings.acp_config_settle_seconds,
         )
         async with state_lock:

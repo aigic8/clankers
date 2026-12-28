@@ -795,51 +795,49 @@ class OpenTerminalClient:
         model: str,
         thinking_level: str,
         prompt: str,
-        timeout_seconds: float,
         settle_seconds: float,
     ) -> AgentRunResult:
-        async with asyncio.timeout(timeout_seconds):
-            handle = await self.create_agent_session(provider, cwd)
-            try:
-                ws_url = self._websocket_url(handle.session_id)
-                async with connect(
-                    ws_url,
-                    additional_headers={"X-Session-Id": handle.chat_id},
-                    max_size=32 * 1024 * 1024,
-                    open_timeout=30,
-                    ping_interval=20,
-                    ping_timeout=20,
-                ) as ws:
-                    await ws.send(
-                        json.dumps(
-                            {"type": "auth", "token": self._token, "cursor": 0}
-                        )
+        handle = await self.create_agent_session(provider, cwd)
+        try:
+            ws_url = self._websocket_url(handle.session_id)
+            async with connect(
+                ws_url,
+                additional_headers={"X-Session-Id": handle.chat_id},
+                max_size=32 * 1024 * 1024,
+                open_timeout=30,
+                ping_interval=20,
+                ping_timeout=20,
+            ) as ws:
+                await ws.send(
+                    json.dumps(
+                        {"type": "auth", "token": self._token, "cursor": 0}
                     )
-                    acp = AcpConnection(
-                        ws=ws, logger=self._logger, label=handle.session_id
-                    )
-                    acp.start_reader()
-                    try:
-                        await acp.initialize()
-                        new_result = await acp.new_session(cwd)
-                        await asyncio.sleep(settle_seconds)
-                        await acp.configure(
-                            new_result,
-                            model=model,
-                            thinking_level=thinking_level,
-                            settle_seconds=settle_seconds,
-                        )
-                        return await acp.prompt(prompt)
-                    finally:
-                        await acp.close()
-            finally:
+                )
+                acp = AcpConnection(
+                    ws=ws, logger=self._logger, label=handle.session_id
+                )
+                acp.start_reader()
                 try:
-                    await self.delete_agent_session(handle)
-                except Exception as exc:
-                    self._logger.warning(
-                        "open_terminal_session_delete_failed",
-                        extra={
-                            "session_id": handle.session_id,
-                            "error": str(exc),
-                        },
+                    await acp.initialize()
+                    new_result = await acp.new_session(cwd)
+                    await asyncio.sleep(settle_seconds)
+                    await acp.configure(
+                        new_result,
+                        model=model,
+                        thinking_level=thinking_level,
+                        settle_seconds=settle_seconds,
                     )
+                    return await acp.prompt(prompt)
+                finally:
+                    await acp.close()
+        finally:
+            try:
+                await self.delete_agent_session(handle)
+            except Exception as exc:
+                self._logger.warning(
+                    "open_terminal_session_delete_failed",
+                    extra={
+                        "session_id": handle.session_id,
+                        "error": str(exc),
+                    },
+                )

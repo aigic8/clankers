@@ -107,7 +107,6 @@ class _FakeOpenTerminal:
         model: str,
         thinking_level: str,
         prompt: str,
-        timeout_seconds: float,
         settle_seconds: float,
     ) -> AgentRunResult:
         assert provider == "test-provider"

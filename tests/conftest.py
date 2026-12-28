@@ -36,7 +36,6 @@ def make_settings(
 def _clean_env(monkeypatch: pytest.MonkeyPatch) -> Generator[None]:
     for key in (
         "MAX_CONCURRENCY",
-        "TASK_TIMEOUT_SECONDS",
         "ACP_CONFIG_SETTLE_SECONDS",
         "SCHEDULE_TIME_UTC",
         "LOG_LEVEL",

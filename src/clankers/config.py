@@ -54,7 +54,6 @@ class Settings(BaseSettings):
     default_thinking_level: str = Field(min_length=1, max_length=128)
     clickup_base_url: str = Field(default="https://api.clickup.com/api/v2")
     max_concurrency: int = Field(default=3, ge=1, le=16)
-    task_timeout_seconds: float = Field(default=3600.0, gt=0, le=86_400)
     acp_config_settle_seconds: float = Field(default=2.0, gt=0, le=60)
     schedule_time_utc: str = Field(default="02:00")
     state_file: Path = Field(default=Path("state.json"))
