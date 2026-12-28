@@ -1,0 +1,29 @@
+services:
+  clankers:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: clankers:latest
+    container_name: clankers
+    restart: unless-stopped
+    user: "${CLANKERS_UID:-1000}:${CLANKERS_GID:-1000}"
+    command: ["daemon"]
+    environment:
+      # Container path for the state file stored in the data volume.
+      STATE_FILE: /data/state.json
+    volumes:
+      # Dynamic configuration file, read-only.
+      - type: bind
+        source: ./.env
+        target: /app/.env
+        read_only: true
+      # Dynamic application data (state.json), read-write.
+      - type: bind
+        source: ./data
+        target: /data
+        read_only: false
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,15 @@
+.env
+.env.*
+example.env
+.venv/
+.git/
+.gitignore
+.dockerignore
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.basedpyright/
+tests/
+data/
+state.json
+*.log
