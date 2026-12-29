@@ -38,6 +38,7 @@ def test_clickup_fetches_teams_tasks_paginates_and_dedupes(
         if path == "/api/v2/team/t1/task":
             assert request.url.params["include_closed"] == "false"
             assert request.url.params["subtasks"] == "true"
+            assert request.url.params["include_markdown_description"] == "true"
             page = request.url.params["page"]
             seen_pages["t1"].append(page)
             if page == "0":
@@ -110,6 +111,22 @@ def test_clickup_invalid_json(make_settings: Callable[..., Settings]) -> None:
                 await client.list_teams()
 
     asyncio.run(run())
+
+
+def test_task_description_prefers_markdown_with_links() -> None:
+    from clankers.clickup import ClickUpTask, task_description
+
+    task = ClickUpTask.model_validate(
+        {
+            "id": "1",
+            "name": "x",
+            "status": {"status": "to do", "type": "open"},
+            "description": "See the docs",
+            "markdown_description": "See the [docs](https://example.com/docs)",
+            "text_content": "See the docs",
+        }
+    )
+    assert task_description(task) == "See the [docs](https://example.com/docs)"
 
 
 def test_is_closed_task_without_type() -> None:

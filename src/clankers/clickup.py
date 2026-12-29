@@ -32,6 +32,7 @@ class ClickUpTask(BaseModel):
     id: str
     name: str
     description: str | None = None
+    markdown_description: str | None = None
     text_content: str | None = None
     status: ClickUpStatus
     date_updated: str | None = None
@@ -48,6 +49,8 @@ class _TasksResponse(BaseModel):
 
 
 def task_description(task: ClickUpTask) -> str:
+    if task.markdown_description:
+        return task.markdown_description
     if task.description:
         return task.description
     if task.text_content:
@@ -138,6 +141,7 @@ class ClickUpClient:
                 params={
                     "include_closed": "false",
                     "subtasks": "true",
+                    "include_markdown_description": "true",
                     "page": str(page),
                 },
             )
